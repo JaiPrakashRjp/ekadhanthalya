@@ -1,26 +1,141 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Direction C · Photo-led luxury (user decision 2026-12-25, replaces the anatomical plate).
+   Palette from the logo and the room: maroon mark, ivory signage, champagne brass, blush wall, deep wine.
+   Token names are kept so every page restyles at once. */
+@theme {
+  --color-enamel: #faf7f3;     /* ivory ground */
+  --color-ink: #1d1315;        /* warm near-black text */
+  --color-muted: #6e5f5b;      /* secondary text */
+  --color-pulp: #6b1d22;       /* the logo's maroon: brand + main action */
+  --color-pulp-deep: #4a1216;  /* maroon hover */
+  --color-sealed: #c9a27a;     /* champagne / brass accent (on dark) */
+  --color-sealed-deep: #8f6a43;/* brass on light, large text only */
+  --color-xray: #1f0b0d;       /* deep wine: dark sections */
+  --color-xray-2: #33161a;     /* raised surface on wine */
+  --color-xray-muted: #cdb7b1; /* secondary text on wine */
+  --color-dentin: #f1e8df;     /* sand panels */
+  --color-card: #ffffff;       /* cards */
+  --color-gum: #f4e1da;        /* blush, from the consultation wall */
+  --color-grid: transparent;   /* the plate grid is retired */
+  --color-rule: #ddd0c5;       /* hairlines */
+
+  --font-display: var(--font-display-face), "Segoe UI", system-ui, sans-serif;
+  --font-sans: var(--font-atkinson), "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-mono: var(--font-atkinson), "Segoe UI", Roboto, system-ui, sans-serif; /* no mono in this direction */
+
+  /* Fluid type scale (390 → 1440) */
+  --text-legend: 0.72rem;
+  --text-legend--line-height: 1.35;
+  --text-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --text-body--line-height: 1.6;
+  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+  --text-h3: clamp(1.5rem, 1.3rem + 0.8vw, 2.125rem);
+  --text-h3--line-height: 1.05;
+  --text-h2: clamp(2.5rem, 1.8rem + 3vw, 4.75rem);
+  --text-h2--line-height: 1;
+  --text-h1: clamp(3.25rem, 2rem + 5.4vw, 7.5rem);
+  --text-h1--line-height: 0.95;
+
+  --radius-none: 0;
+  --radius-card: 28px;
+  --radius-card-sm: 20px;
+  --spacing-plate: 24px; /* the plate grid unit */
+
+  --ease-ui: cubic-bezier(0.25, 1, 0.5, 1);       /* quart out: UI */
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);   /* expo out: reveals */
+  --ease-exit: cubic-bezier(0.5, 0, 0.75, 0);     /* quart in: exits */
+  --duration-fast: 300ms;
+  --duration-base: 600ms;
+  --duration-slow: 1000ms;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-enamel);
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  background: var(--color-enamel);
+  text-rendering: optimizeLegibility;
 }
+
+::selection { background: var(--color-pulp); color: var(--color-enamel); }
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 300; letter-spacing: -0.02em; text-wrap: balance; }
+
+/* Small tracked labels above headings */
+.legend {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* Retired plate grid: now a soft sand panel */
+.plate-grid { background-color: var(--color-dentin); }
+
+.container-plate {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: max(20px, env(safe-area-inset-left, 0px));
+}
+@media (min-width: 768px) { .container-plate { padding-inline: 48px; } }
+
+/* Figure draw-in: only when JS has marked <html class="js">, so without JS the plate is complete. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .fig-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: fig-draw var(--duration-slow) var(--ease-reveal) forwards;
+    animation-delay: var(--d, 0ms);
+  }
+  .js .fig-draw.fig-lead { animation-duration: var(--duration-base); }
+}
+@keyframes fig-draw { to { stroke-dashoffset: 0; } }
+
+/* Reveals: elements carry data-reveal; RevealObserver adds .in. Only hidden when JS runs. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    transition: opacity var(--duration-slow) var(--ease-reveal), transform var(--duration-slow) var(--ease-reveal);
+    transition-delay: var(--rd, 0ms);
+  }
+  .js [data-reveal]:not(.in) { opacity: 0; transform: translateY(28px); }
+  /* photos: the frame stays put, the image is uncovered from the bottom like a film plate */
+  .js [data-reveal="photo"]:not(.in) { opacity: 1; transform: none; }
+  .js [data-reveal="photo"] .photo-inner { transition: clip-path 1400ms var(--ease-reveal) var(--rd, 0ms); }
+  .js [data-reveal="photo"] .photo-inner img { transition: transform 2200ms var(--ease-reveal) var(--rd, 0ms); }
+  .js [data-reveal="photo"]:not(.in) .photo-inner { clip-path: inset(18% 8% 18% 8%); }
+  .js [data-reveal="photo"]:not(.in) .photo-inner img { transform: scale(1.18); }
+  /* leader lines drawn under a heading */
+  .js [data-reveal="rule"] { transform-origin: left; transition: transform var(--duration-slow) var(--ease-reveal) var(--rd, 0ms); }
+  .js [data-reveal="rule"]:not(.in) { opacity: 1; transform: scaleX(0); }
+}
+
+:focus-visible { outline: 2px solid var(--color-pulp); outline-offset: 3px; }
+.on-xray :focus-visible { outline-color: var(--color-sealed); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Card-style softening for the inner pages built in the earlier direction */
+main :is(h1, h2, h3, h4).font-bold, main :is(h1, h2, h3, h4) .font-bold { font-weight: 300; }
+main [class*="border-[1.5px]"] { border-width: 1px; }
+main .border-ink { border-color: color-mix(in srgb, var(--color-ink) 18%, transparent); }
+main figure[data-reveal="photo"] .photo-inner { border-radius: var(--radius-card-sm); }
+main details { border-radius: var(--radius-card-sm); }
